@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Post App</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f2f2;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .container {
+            background: white;
+            width: 320px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px gray;
+        }
+
+        input {
+            width: 90%;
+            padding: 8px;
+            margin: 6px;
+        }
+
+        button {
+            padding: 8px 15px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .post {
+            background: #eee;
+            margin: 6px;
+            padding: 8px;
+            border-radius: 6px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HOME PAGE -->
+    <div class="page" id="homePage">
+
+        <div class="container">
+
+            <h1>Welcome</h1>
+
+            <button onclick="showPage('loginPage')">Login</button>
+
+            <button onclick="showPage('signupPage')">Signup</button>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- SIGNUP PAGE -->
+    <div class="page" id="signupPage">
+
+        <div class="container">
+
+            <h2>Signup</h2>
+
+            <input id="signupEmail" placeholder="Email">
+
+            <input id="signupPassword" type="password" placeholder="Password">
+
+            <br>
+
+            <button onclick="signup()">Signup</button>
+
+            <br>
+
+            <button onclick="showPage('loginPage')">Go Login</button>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- LOGIN PAGE -->
+    <div class="page" id="loginPage">
+
+        <div class="container">
+
+            <h2>Login</h2>
+
+            <input id="loginEmail" placeholder="Email">
+
+            <input id="loginPassword" type="password" placeholder="Password">
+
+            <br>
+
+            <button onclick="login()">Login</button>
+
+            <br>
+
+            <button onclick="showPage('signupPage')">Create Account</button>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- DASHBOARD -->
+    <div class="page" id="dashboard">
+
+        <div class="container">
+
+            <h2>Post Dashboard</h2>
+
+            <input id="postInput" placeholder="Write a post">
+
+            <button onclick="addPost()">Add Post</button>
+
+            <h3>All Posts</h3>
+
+            <div id="posts"></div>
+
+            <button onclick="logout()">Logout</button>
+
+        </div>
+
+    </div>
+
+
+
+    <script>
+
+        function showPage(page) {
+
+            document.querySelectorAll(".page").forEach(p => p.style.display = "none")
+
+            document.getElementById(page).style.display = "block"
+
+        }
+
+
+
+        showPage("homePage")
+
+
+
+        function signup() {
+
+            let email = document.getElementById("signupEmail").value
+            let password = document.getElementById("signupPassword").value
+
+            if (email === "" || password === "") {
+                Swal.fire("Error", "Fill all fields", "error")
+                return
+            }
+
+            let user = { email, password }
+
+            localStorage.setItem("user", JSON.stringify(user))
+
+            Swal.fire("Success", "Signup Successful", "success")
+
+            showPage("loginPage")
+
+        }
+
+
+
+        function login() {
+
+            let email = document.getElementById("loginEmail").value
+            let password = document.getElementById("loginPassword").value
+
+            let user = JSON.parse(localStorage.getItem("user"))
+
+            if (user && email === user.email && password === user.password) {
+
+                Swal.fire("Welcome", "Login Successful", "success")
+
+                showPage("dashboard")
+
+                showPosts()
+
+            } else {
+
+                Swal.fire("Error", "Invalid Email or Password", "error")
+
+            }
+
+        }
+
+
+
+        function logout() {
+
+            Swal.fire("Logout", "", "success")
+
+            showPage("loginPage")
+
+        }
+
+
+
+        let posts = JSON.parse(localStorage.getItem("posts")) || []
+
+
+
+        function addPost() {
+
+            let input = document.getElementById("postInput")
+
+            let post = input.value
+
+            if (post === "") return
+
+            posts.push(post)
+
+            localStorage.setItem("posts", JSON.stringify(posts))
+
+            input.value = ""
+
+            showPosts()
+
+            Swal.fire("Posted!", "", "success")
+
+        }
+
+
+
+        function showPosts() {
+
+            let div = document.getElementById("posts")
+
+            div.innerHTML = ""
+
+            posts.forEach((post, index) => {
+
+                div.innerHTML += `
+<div class="post">
+
+${post}
+
+<br>
+
+<button onclick="updatePost(${index})">Update</button>
+
+<button onclick="deletePost(${index})">Delete</button>
+
+</div>
+`
+
+            })
+
+        }
+
+
+
+        function deletePost(index) {
+
+            posts.splice(index, 1)
+
+            localStorage.setItem("posts", JSON.stringify(posts))
+
+            showPosts()
+
+            Swal.fire("Deleted", "", "success")
+
+        }
+
+
+
+        function updatePost(index) {
+
+            Swal.fire({
+                title: "Update Post",
+                input: "text",
+                inputValue: posts[index],
+                showCancelButton: true
+            }).then(result => {
+
+                if (result.isConfirmed) {
+
+                    posts[index] = result.value
+
+                    localStorage.setItem("posts", JSON.stringify(posts))
+
+                    showPosts()
+
+                    Swal.fire("Updated", "", "success")
+
+                }
+
+            })
+
+        }
+
+    </script>
+
+</body>
+
+</html>
